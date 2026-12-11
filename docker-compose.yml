@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  # 1. PostgreSQL Database with persistent storage
+  db:
+    image: postgres:16-alpine
+    container_name: sra_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-result_analyzer}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_secure_pass_2026}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d result_analyzer"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. FastAPI Backend Service (Python 3.11)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sra_backend
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres_secure_pass_2026}@db:5432/${POSTGRES_DB:-result_analyzer}
+      JWT_SECRET: ${JWT_SECRET:-k8s_college_secret_key_ktu_result_analyzer_2026}
+      JWT_ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 15
+      REFRESH_TOKEN_EXPIRE_DAYS: 7
+      STORAGE_BACKEND: local
+      LOCAL_STORAGE_PATH: /app/storage
+      CORS_ORIGINS: "http://localhost:3000,http://localhost:5173"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/storage:/app/storage
+      - ./backend/templates:/app/templates
+    command: >
+      sh -c "alembic upgrade head &&
+             python -m app.core.seed &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+
+  # 3. React Frontend Service (Vite + Nginx / Dev)
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sra_frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000/api/v1
+
+volumes:
+  postgres_data:
+    driver: local

@@ -1,0 +1,88 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    @apply antialiased bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* AG Grid Spreadsheet Cell States */
+.sg-cell-dirty {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+  box-shadow: inset 3px 0 0 0 #d97706 !important;
+}
+.dark .sg-cell-dirty {
+  background-color: rgba(245, 158, 11, 0.18) !important;
+}
+
+.sg-cell-error {
+  background-color: rgba(244, 63, 94, 0.12) !important;
+  outline: 1.5px solid #e11d48 !important;
+  outline-offset: -1.5px;
+}
+
+.sg-row-new {
+  background-color: rgba(16, 185, 129, 0.08) !important;
+}
+
+.sg-row-bottom-draft {
+  background-color: rgba(248, 250, 252, 0.95) !important;
+  color: #64748b;
+}
+.dark .sg-row-bottom-draft {
+  background-color: rgba(15, 23, 42, 0.85) !important;
+  color: #94a3b8;
+}
+
+.sg-cell-in-range {
+  background-color: rgba(79, 70, 229, 0.09) !important;
+}
+.dark .sg-cell-in-range {
+  background-color: rgba(99, 102, 241, 0.18) !important;
+}
+
+.sg-range-top {
+  border-top: 1.5px solid #4f46e5 !important;
+}
+.sg-range-bottom {
+  border-bottom: 1.5px solid #4f46e5 !important;
+}
+.sg-range-left {
+  border-left: 1.5px solid #4f46e5 !important;
+}
+.sg-range-right {
+  border-right: 1.5px solid #4f46e5 !important;
+}
+
+.sg-cell-fill-preview {
+  background-color: rgba(79, 70, 229, 0.15) !important;
+  outline: 1px dashed #4f46e5 !important;
+  outline-offset: -1px;
+}
+
+.sg-fill-handle {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 7px;
+  height: 7px;
+  background-color: #4f46e5;
+  border: 1px solid #ffffff;
+  cursor: crosshair;
+  z-index: 4;
+}
+
+.ag-cell-inline-editing,
+.ag-popup-editor,
+.ag-cell-inline-editing *,
+.ag-popup-editor * {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
